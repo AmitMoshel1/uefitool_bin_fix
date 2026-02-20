@@ -78,19 +78,6 @@ def main():
 
             destination_path = get_destination_path(current_file)
             write_buffer_to_file(bin_buffer, destination_path)
-
-            """
-            destination_path = Path(current_file)
-            fixed_destination_file = destination_path.with_name(f"{destination_path.stem}_fixed{destination_path.suffix}")
-            
-            with open(current_file, "rb") as source_file_handle:
-                with open(fixed_destination_file, "wb") as destination_File_handle:
-                    source_file_size = get_file_size(current_file)
-                    source_file_handle.seek(mz_index)
-
-                    destination_File_handle.write(source_file.read()) 
-                    print("[+] {FILE_PREFIX} Successfully written to {fixed_destination_file}!\n")                
-            """
     else:
         current_file = str(args.path).encode("ascii", "ignore").decode("ascii")
         bin_buffer = get_buffer_from_file(current_file)
@@ -99,5 +86,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-
 
