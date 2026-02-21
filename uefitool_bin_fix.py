@@ -3,15 +3,17 @@ import argparse
 from pathlib import Path
 
 FILE_PREFIX = "uefitool_bin_fix.py:"
+PE_HEADER = b"\x4D\x5A" # Portable Executable
+TE_HEADER = b"\x56\x5A" # Terse Executable
 
 def verify_dir_or_file(target_path):
     if not os.path.exists(target_path):
         print(f"[-] {FILE_PREFIX} {target_path} doesn't exist!\n")
     return os.path.isdir(target_path)
 
-def get_mz_offset(target_path):
+def get_mz_or_tz_offset(target_path):
     with open(target_path, "rb") as f:
-        return f.read().find(b"\x4D\x5A")
+        return f.read().find(PE_HEADER) or f.read().find(TE_HEADER)
 
 def get_file_size(target_path):
     if not target_path.is_file():
@@ -24,15 +26,15 @@ def get_destination_path(target_path):
 
 def get_buffer_from_file(target_path):
     '''
-        Returns the buffer from the 'MZ' header to the end of the binary
+        Returns the buffer from the 'MZ'/'TZ' header to the end of the binary
     '''
     with open(target_path, "rb") as f:
-        mz_index = get_mz_offset(target_path)
-        if not mz_index:
-            print(f"[-] {FILE_PREFIX} Couldn't find a MZ header for file\n")              
+        header_index = get_mz_or_tz_offset(target_path)
+        if not header_index:
+            print(f"[-] {FILE_PREFIX} Couldn't find a MZ/TZ header for file\n")              
             return 0
         
-        f.seek(mz_index)
+        f.seek(header_index)
         return f.read() 
 
 def write_buffer_to_file(buffer, destination_path):
@@ -64,8 +66,8 @@ def main():
                 print(f"[-] {FILE_PREFIX} Iterated file in directory isn't a file, Skipping!\n")
                 continue
             
-            mz_index = get_mz_offset(file)
-            if not mz_index:
+            header_index = get_mz_or_tz_offset(file)
+            if not header_index:
                 print(f"[-] {FILE_PREFIX} Couldn't find a MZ header for iterated file, Skipping!\n")              
                 continue
 
